@@ -66,7 +66,7 @@ function showApp(user) {
 async function loadView(view) {
   $$(".nav-item").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
   $$(".view").forEach((section) => { section.hidden = true; });
-  const titles = { dashboard:"Dashboard", jobs:"Vagas encontradas", search:"Buscar vagas", searches:"Pesquisas salvas", resumes:"Meus currículos", profile:"Meu perfil profissional", applications:"Minhas candidaturas", sources:"Integrações", history:"Histórico de pesquisas" };
+  const titles = { dashboard:"Dashboard", jobs:"Vagas encontradas", search:"Buscar vagas", searches:"Pesquisas salvas", resumes:"Meus currículos", profile:"Meu perfil profissional", applications:"Minhas candidaturas", platforms:"Acesso às plataformas", sources:"Integrações", history:"Histórico de pesquisas" };
   $("#pageTitle").textContent = titles[view];
   const section = $(`#${view}View`);
   if (section) section.hidden = false;
@@ -76,6 +76,7 @@ async function loadView(view) {
   if (view === "resumes") await loadResumes();
   if (view === "profile") await loadProfile();
   if (view === "applications") await loadApplications();
+  if (view === "platforms") await loadPlatforms();
   if (view === "sources") await loadSources();
   if (view === "history") await loadHistory();
 }
@@ -116,8 +117,8 @@ function jobCard(job) {
     ${reasonText ? `<p><strong>Compatibilidade:</strong> ${escapeHtml(reasonText)}</p>` : ""}
     ${job.geographic_restriction ? `<p><strong>Restrição geográfica:</strong> ${escapeHtml(job.geographic_restriction)}</p>` : ""}
     <div class="actions">
-      <a class="main-action" href="${escapeHtml(job.url)}" target="_blank" rel="noopener" onclick="jobAction(${job.id},'opened')">Abrir vaga</a>
-      ${job.apply_url ? `<a href="${escapeHtml(job.apply_url)}" target="_blank" rel="noopener">Candidatar-se</a>` : ""}
+      <a class="main-action" href="${escapeHtml(job.url)}" target="_blank" rel="noopener" onclick="jobAction(${job.id},'opened')">Abrir anúncio</a>
+      ${job.apply_url && job.apply_url !== job.url ? `<a href="${escapeHtml(job.apply_url)}" target="_blank" rel="noopener">Candidatar-se</a>` : ""}
       ${job.recommended_resume_id ? `<a href="/api/resumes/${job.recommended_resume_id}/download">Baixar currículo</a>` : ""}
       ${job.email ? `<a href="mailto:${escapeHtml(job.email)}">Enviar e-mail</a>` : ""}
       ${job.whatsapp ? `<a href="${escapeHtml(job.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
@@ -186,6 +187,14 @@ async function loadSources() {
   $("#sourcesList").innerHTML = data.sources.map((source) => `<article class="card">
     <div><h3>${escapeHtml(source.name)}</h3><p>${escapeHtml(source.method)} · Status: ${escapeHtml(source.last_error ? "Erro na última execução" : source.status)} · ${source.jobs_found || 0} resultados na última execução</p></div>
     <span class="pill">${source.status === "active" ? "Ativa" : source.status === "inactive" ? "Inativa" : "Configuração pendente"}</span>
+  </article>`).join("");
+}
+
+async function loadPlatforms() {
+  const data = await api("/api/platforms");
+  $("#platformsList").innerHTML = data.platforms.map((platform) => `<article class="card">
+    <div><h3>${escapeHtml(platform.name)}</h3><p>${escapeHtml(platform.access)} ${escapeHtml(platform.oauthNote)}</p></div>
+    <a class="primary portal-link" href="${escapeHtml(platform.portalUrl)}" target="_blank" rel="noopener">Abrir portal</a>
   </article>`).join("");
 }
 

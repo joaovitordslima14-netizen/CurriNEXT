@@ -17,6 +17,7 @@
       <button class="nav-item" data-view="resumes">Meus currículos</button>
       <button class="nav-item" data-view="profile">Meu perfil</button>
       <button class="nav-item" data-view="applications">Candidaturas</button>
+      <button class="nav-item" data-view="platforms">Acesso às plataformas</button>
       <button class="nav-item" data-view="sources">Integrações</button>
       <button class="nav-item" data-view="history">Histórico</button>
     </nav>
@@ -141,6 +142,14 @@
       </section>
 
       <section id="applicationsView" class="view" hidden><div id="applicationsList" class="job-grid"></div></section>
+      <section id="platformsView" class="view" hidden>
+        <div class="panel external-panel">
+          <h2>Contas e acesso aos portais</h2>
+          <p>Por segurança, o CurriNEXT não pede nem armazena senhas externas. Abra o portal no mesmo navegador, entre nele diretamente e depois use os links “Abrir anúncio” nas vagas; a sessão do próprio navegador será usada quando o site permitir.</p>
+          <p>O login LinkedIn OIDC do CurriNEXT serve para autenticar sua conta nesta aplicação. Ele não autentica automaticamente no LinkedIn Jobs nem concede acesso à API de vagas.</p>
+        </div>
+        <div id="platformsList" class="card-list"></div>
+      </section>
       <section id="sourcesView" class="view" hidden><div id="sourcesList" class="card-list"></div></section>
       <section id="historyView" class="view" hidden><div id="runsList" class="card-list"></div></section>
     </div>

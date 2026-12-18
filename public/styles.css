@@ -20,6 +20,7 @@ h1,h2,p { margin-top:0; }
 .stat strong { display:block; font-size:28px; margin-top:8px; }.stat span{color:var(--muted);font-size:13px}
 .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; }
 .external-panel{margin-bottom:16px}.external-panel p{color:var(--muted);max-width:760px}.external-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.external-links a{border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:var(--primary);text-decoration:none;font-weight:700}
+.portal-link{align-self:center;text-decoration:none;white-space:nowrap}
 .panel-title { display:flex; justify-content:space-between; align-items:center; }.panel-title h2{font-size:18px}
 .job-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .job-card,.card { border:1px solid var(--line); border-radius:10px; padding:16px; background:#fff; }

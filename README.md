@@ -29,6 +29,8 @@ Na página **Buscar vagas**, preencha cargo, palavras-chave e localidade para ge
 
 Os atalhos não copiam os anúncios para o banco nem fazem scraping: abrem os resultados no mecanismo de busca para que você confira a vaga original. A lista interna do CurriNEXT permanece limitada a fontes com integrações autorizadas. Não é possível garantir cobertura de toda a internet; anúncios podem estar desatualizados, exigir login ou não divulgar contato. Contatos só aparecem se uma fonte integrada os fornecer explicitamente.
 
+A página **Acesso às plataformas** oferece atalhos para abrir os portais no navegador. Entre no portal diretamente; depois, os links de anúncio abrem no mesmo navegador e podem aproveitar a sessão criada pelo próprio site. Senhas externas nunca são solicitadas ou guardadas pelo CurriNEXT. O LinkedIn OIDC configurado no aplicativo é apenas para autenticar a conta CurriNEXT, não para estabelecer uma sessão LinkedIn Jobs.
+
 Nota: a documentação atual do Google informa que a Custom Search JSON API não está mais disponível para novos clientes; por isso, o CurriNEXT não depende dela.
 
 ## Login LinkedIn (OpenID Connect)
