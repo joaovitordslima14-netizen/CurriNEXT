@@ -8,7 +8,8 @@ test("public portal links are generated from the saved-search terms", () => {
     keywords: "SQL Power BI",
     location: "Porto Alegre",
   });
-  assert.equal(links.length, 11);
+  assert.equal(links.length, 9);
+  assert.equal(links.some(({ name }) => ["Greenhouse", "Lever"].includes(name)), false);
   const linkedin = new URL(links[0].url);
   assert.equal(linkedin.hostname, "www.linkedin.com");
   assert.equal(linkedin.pathname, "/jobs/search/");
@@ -22,7 +23,7 @@ test("public portal links are generated from the saved-search terms", () => {
 });
 
 test("platform access shortcuts use HTTPS and never include account credentials", () => {
-  assert.ok(jobPlatforms.length >= 8);
+  assert.equal(jobPlatforms.some(({ name }) => ["Greenhouse", "Lever"].includes(name)), false);
   for (const platform of jobPlatforms) {
     assert.equal(new URL(platform.portalUrl).protocol, "https:");
     assert.equal(platform.portalUrl.includes("@"), false);

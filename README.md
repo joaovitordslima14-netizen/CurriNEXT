@@ -11,6 +11,7 @@ Aplicação integrada de busca de vagas, gestão de currículos e acompanhamento
 - Fontes reais via APIs públicas da Remotive e Arbeitnow.
 - Links para buscas públicas externas por portal, sem scraping ou login nas plataformas.
 - Deduplicação por empresa, cargo, localização e URL.
+- Filtros de vagas por texto, localidade e status, com busca de localidade sem distinção de acentos.
 - Dashboard, favoritos, status de candidatura, ignorar vagas e histórico de execuções.
 - PostgreSQL em produção e SQLite em desenvolvimento.
 - Endpoint de health check e endpoint protegido opcionalmente por segredo para cron.
@@ -25,7 +26,7 @@ Aplicação integrada de busca de vagas, gestão de currículos e acompanhamento
 
 ### Busca de anúncios públicos
 
-Na página **Buscar vagas**, preencha cargo, palavras-chave e localidade para gerar buscas públicas em LinkedIn Jobs, Gupy, Indeed, InfoJobs, Vagas.com, Catho, Trabalha Brasil, Programathor, Glassdoor e sites de carreiras Greenhouse/Lever. Esses atalhos abrem resultados de busca externos; não fazem scraping, não exigem login no CurriNEXT e não garantem que cada anúncio esteja acessível sem login no portal.
+Na página **Buscar vagas**, preencha cargo, palavras-chave e localidade para gerar buscas públicas em LinkedIn Jobs, Gupy, Indeed, InfoJobs, Vagas.com, Catho, Trabalha Brasil, Programathor e Glassdoor. Esses atalhos abrem resultados de busca externos; não fazem scraping, não exigem login no CurriNEXT e não garantem que cada anúncio esteja acessível sem login no portal.
 
 Os atalhos não copiam os anúncios para o banco nem fazem scraping: abrem os resultados no mecanismo de busca para que você confira a vaga original. A lista interna do CurriNEXT permanece limitada a fontes com integrações autorizadas. Não é possível garantir cobertura de toda a internet; anúncios podem estar desatualizados, exigir login ou não divulgar contato. Contatos só aparecem se uma fonte integrada os fornecer explicitamente.
 

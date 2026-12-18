@@ -6,7 +6,7 @@
   <title>CurriNEXT</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body class="auth-mode">
   <aside class="sidebar">
     <div class="brand"><span class="brand-mark">CN</span><span>CurriNEXT</span></div>
     <nav id="mainNav">
@@ -69,6 +69,7 @@
       <section id="jobsView" class="view" hidden>
         <div class="toolbar">
           <input id="jobSearch" type="search" placeholder="Filtrar por cargo, empresa ou localização">
+          <input id="jobLocationFilter" type="search" placeholder="Filtrar por localidade">
           <select id="jobStatus"><option value="">Todas</option><option value="saved">Favoritas</option><option value="applications">Candidaturas</option><option value="ignored">Ignoradas</option></select>
         </div>
         <div id="jobsList" class="job-grid"></div>
@@ -156,6 +157,6 @@
   </main>
 
   <div id="toast" class="toast" hidden></div>
-  <script src="/app.js"></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

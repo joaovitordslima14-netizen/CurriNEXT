@@ -1,3 +1,5 @@
+import { filterJobs } from "./job-filters.js";
+
 const state = { user: null, register: false };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -30,12 +32,14 @@ async function init() {
   try {
     const { user } = await api("/api/auth/me");
     if (user) showApp(user);
+    else if (!state.user) showAuth();
   } catch {
-    showAuth();
+    if (!state.user) showAuth();
   }
 }
 
 function showAuth() {
+  document.body.classList.add("auth-mode");
   $("#authView").hidden = false;
   $("#appView").hidden = true;
   $(".sidebar").style.display = "none";
@@ -56,6 +60,7 @@ function showAuth() {
 
 function showApp(user) {
   state.user = user;
+  document.body.classList.remove("auth-mode");
   $("#authView").hidden = true;
   $("#appView").hidden = false;
   $(".sidebar").style.display = "";
@@ -98,8 +103,10 @@ async function loadJobs(targetSelector = "#jobsList", limit) {
   const target = $(targetSelector);
   let jobs = data.jobs;
   if (targetSelector === "#jobsList") {
-    const term = $("#jobSearch").value.trim().toLowerCase();
-    if (term) jobs = jobs.filter((job) => `${job.title} ${job.company} ${job.location}`.toLowerCase().includes(term));
+    jobs = filterJobs(jobs, {
+      term: $("#jobSearch").value,
+      location: $("#jobLocationFilter").value,
+    });
   }
   target.innerHTML = jobs.length ? jobs.map(jobCard).join("") : `<div class="empty">Nenhuma vaga encontrada ainda. Configure uma pesquisa e atualize os resultados.</div>`;
 }
@@ -211,6 +218,7 @@ $("#authSwitch").addEventListener("click", () => {
   $("#authSwitch").textContent = state.register ? "Já tenho conta" : "Criar conta";
   $("#nameField").hidden = !state.register;
   $("#authForm").elements.name.required = state.register;
+  $("#authForm").elements.password.autocomplete = state.register ? "new-password" : "current-password";
 });
 
 $("#authForm").addEventListener("submit", async (event) => {
@@ -232,6 +240,7 @@ $("#logoutBtn").addEventListener("click", async () => { await api("/api/auth/log
 $$(".nav-item").forEach((button) => button.addEventListener("click", () => loadView(button.dataset.view)));
 $("#viewAllJobs").addEventListener("click", () => loadView("jobs"));
 $("#jobSearch").addEventListener("input", () => loadJobs());
+$("#jobLocationFilter").addEventListener("input", () => loadJobs());
 $("#jobStatus").addEventListener("change", () => loadJobs());
 
 $("#searchForm").addEventListener("submit", async (event) => {

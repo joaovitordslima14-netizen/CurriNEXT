@@ -8,8 +8,6 @@ export const jobPlatforms = [
   { name: "Trabalha Brasil", domain: "trabalhabrasil.com.br", portalUrl: "https://www.trabalhabrasil.com.br/" },
   { name: "Programathor", domain: "programathor.com.br", portalUrl: "https://programathor.com.br/" },
   { name: "Glassdoor", domain: "glassdoor.com", portalUrl: "https://www.glassdoor.com/Job/index.htm" },
-  { name: "Greenhouse", domain: "greenhouse.io", portalUrl: "https://www.greenhouse.io/" },
-  { name: "Lever", domain: "jobs.lever.co", portalUrl: "https://jobs.lever.co/" },
 ];
 
 const searchEngines = jobPlatforms;
