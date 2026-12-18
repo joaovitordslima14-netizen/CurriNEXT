@@ -106,16 +106,6 @@ if (legacyWebSearch.rows[0]) {
     await query("DELETE FROM sources WHERE id = ?", [legacyWebSearch.rows[0].id]);
   }
 }
-if (dbKind === "sqlite") {
-  await query("INSERT OR IGNORE INTO sources (key, name, method, status) VALUES (?, ?, ?, ?)",
-    ["remotive", "Remotive", "Public API", "active"]);
-  await query("INSERT OR IGNORE INTO sources (key, name, method, status) VALUES (?, ?, ?, ?)",
-    ["arbeitnow", "Arbeitnow", "Public API", "active"]);
-} else {
-  await query("INSERT INTO sources (key, name, method, status) VALUES (?, ?, ?, ?) ON CONFLICT (key) DO NOTHING",
-    ["remotive", "Remotive", "Public API", "active"]);
-  await query("INSERT INTO sources (key, name, method, status) VALUES (?, ?, ?, ?) ON CONFLICT (key) DO NOTHING",
-    ["arbeitnow", "Arbeitnow", "Public API", "active"]);
-}
+await query("UPDATE sources SET status = ? WHERE key IN (?, ?)", ["inactive", "remotive", "arbeitnow"]);
 await closeDb();
 console.log(`Migration completed using ${dbKind}`);

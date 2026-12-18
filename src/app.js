@@ -9,7 +9,6 @@ import multer from "multer";
 import path from "node:path";
 import { initDb, query, closeDb } from "./db/index.js";
 import { extractResumeText } from "./services/text-extractor.js";
-import { runSearch } from "./services/search.js";
 import { buildPublicJobSearchLinks } from "./services/web-search-links.js";
 import {
   completeLinkedInAuthorization,
@@ -334,7 +333,6 @@ app.get("/api/jobs", requireAuth, async (req, res, next) => {
     const status = req.query.status;
     if (status === "saved") sql += " AND jobs.is_saved = 1";
     else if (status === "ignored") sql += " AND jobs.is_ignored = 1";
-    else if (status === "applications") sql += " AND jobs.status != 'ignored'";
     else sql += " AND jobs.is_ignored = 0";
     sql += " ORDER BY jobs.created_at DESC";
     if (req.query.limit) sql += " LIMIT " + Math.min(Number(req.query.limit) || 100, 100);
@@ -348,55 +346,14 @@ app.post("/api/jobs/:id/action", requireAuth, async (req, res, next) => {
     const job = (await query("SELECT id FROM jobs WHERE id = ? AND user_id = ?", [req.params.id, req.session.userId])).rows[0];
     if (!job) return res.status(404).json({ error: "Vaga não encontrada" });
     const action = req.body.action;
-    const allowed = ["opened", "saved", "ignored", "applied", "interview", "approved", "rejected"];
+    const allowed = ["opened", "saved", "ignored"];
     if (!allowed.includes(action)) return res.status(400).json({ error: "Ação inválida" });
     if (action === "saved") await query("UPDATE jobs SET is_saved = 1, status = 'saved' WHERE id = ?", [job.id]);
     if (action === "ignored") await query("UPDATE jobs SET is_ignored = 1, status = 'ignored' WHERE id = ?", [job.id]);
     if (action === "opened") await query("UPDATE jobs SET status = 'opened' WHERE id = ?", [job.id]);
-    if (action === "applied") await query("UPDATE jobs SET status = 'applied' WHERE id = ?", [job.id]);
-    if (["interview", "approved", "rejected"].includes(action)) await query("UPDATE jobs SET status = ? WHERE id = ?", [action, job.id]);
-
     await query("INSERT INTO action_history (user_id, job_id, action, details) VALUES (?, ?, ?, ?)",
       [req.session.userId, job.id, action, req.body.details || null]);
-    if (action === "opened") {
-      await query(
-        "INSERT INTO applications (user_id, job_id, resume_id, status, opened_at) VALUES (?, ?, (SELECT recommended_resume_id FROM jobs WHERE id = ?), 'opened', CURRENT_TIMESTAMP)",
-        [req.session.userId, job.id, job.id],
-      ).catch(() => {});
-    }
-    if (action === "applied") {
-      await query(
-        "UPDATE applications SET status = 'applied', applied_at = CURRENT_TIMESTAMP, resume_id = (SELECT recommended_resume_id FROM jobs WHERE id = ?) WHERE user_id = ? AND job_id = ?",
-        [job.id, req.session.userId, job.id],
-      );
-    }
     res.json({ ok: true });
-  } catch (error) { next(error); }
-});
-
-app.get("/api/sources", requireAuth, async (_req, res, next) => {
-  try {
-    const result = await query("SELECT * FROM sources ORDER BY name");
-    res.json({ sources: result.rows });
-  } catch (error) { next(error); }
-});
-
-app.post("/api/search/run", requireAuth, async (req, res, next) => {
-  try {
-    const result = await runSearch({ userId: req.session.userId, searchId: req.body.searchId || null, search: req.body.search || req.body });
-    res.json(result);
-  } catch (error) { next(error); }
-});
-
-app.post("/api/cron/run", async (req, res, next) => {
-  try {
-    if (process.env.CRON_SECRET && req.headers["x-cron-secret"] !== process.env.CRON_SECRET) {
-      return res.status(401).json({ error: "Cron não autorizado" });
-    }
-    const searches = await query("SELECT id, user_id, name, role, area, keywords, technologies, level, modalities, locations, period_days, contract_types FROM saved_searches WHERE active = 1");
-    const results = [];
-    for (const search of searches.rows) results.push({ searchId: search.id, ...(await runSearch({ userId: search.user_id, searchId: search.id, search: { ...search, periodDays: search.period_days } })) });
-    res.json({ runs: results.length, results });
   } catch (error) { next(error); }
 });
 
@@ -407,18 +364,23 @@ app.get("/api/runs", requireAuth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+app.delete("/api/runs/:id", requireAuth, async (req, res, next) => {
+  try {
+    await query("DELETE FROM search_runs WHERE id = ? AND user_id = ?", [req.params.id, req.session.userId]);
+    res.json({ ok: true });
+  } catch (error) { next(error); }
+});
+
 app.get("/api/dashboard", requireAuth, async (req, res, next) => {
   try {
-    const [jobs, saved, applied, ignored] = await Promise.all([
+    const [jobs, saved, ignored] = await Promise.all([
       query("SELECT COUNT(*) AS count FROM jobs WHERE user_id = ? AND is_ignored = 0", [req.session.userId]),
       query("SELECT COUNT(*) AS count FROM jobs WHERE user_id = ? AND is_saved = 1", [req.session.userId]),
-      query("SELECT COUNT(*) AS count FROM jobs WHERE user_id = ? AND status = 'applied'", [req.session.userId]),
       query("SELECT COUNT(*) AS count FROM jobs WHERE user_id = ? AND is_ignored = 1", [req.session.userId]),
     ]);
     res.json({
       opportunities: Number(jobs.rows[0]?.count || 0),
       saved: Number(saved.rows[0]?.count || 0),
-      applied: Number(applied.rows[0]?.count || 0),
       ignored: Number(ignored.rows[0]?.count || 0),
     });
   } catch (error) { next(error); }

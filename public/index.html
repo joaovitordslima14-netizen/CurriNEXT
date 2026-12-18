@@ -15,8 +15,6 @@
       <button class="nav-item" data-view="searches">Pesquisas salvas</button>
       <button class="nav-item" data-view="resumes">Meus currículos</button>
       <button class="nav-item" data-view="profile">Meu perfil</button>
-      <button class="nav-item" data-view="applications">Candidaturas</button>
-      <button class="nav-item" data-view="sources">Integrações</button>
       <button class="nav-item" data-view="history">Histórico</button>
     </nav>
     <button id="logoutBtn" class="logout">Sair</button>
@@ -100,12 +98,12 @@
 
         <details class="saved-search-disclosure">
           <summary>
-            <span><strong>Salvar e refinar pesquisa</strong><small>Guarde critérios e use as integrações disponíveis no CurriNEXT</small></span>
+            <span><strong>Salvar e refinar pesquisa</strong><small>Guarde critérios para reutilizar na geração de links</small></span>
             <span class="optional-label">Opcional</span>
           </summary>
           <div class="panel form-panel">
             <h2>Critérios adicionais</h2>
-            <p class="saved-search-help">Salve esta configuração para reutilizá-la. As integrações internas disponíveis são Remotive e Arbeitnow.</p>
+            <p class="saved-search-help">Pesquisas salvas podem ser carregadas depois para preencher cargo, palavras-chave e localidade.</p>
             <form id="searchForm" class="form-grid">
               <label>Nome da pesquisa<input name="name" required placeholder="Ex.: Desenvolvedor Júnior"></label>
               <label>Cargo<input name="role" placeholder="Ex.: Desenvolvedor Júnior"></label>
@@ -121,7 +119,7 @@
                 <label class="check"><input type="checkbox" name="modalities" value="remoto-mundo">Remoto — Mundo</label>
               </fieldset>
               <label class="span-2">Localidades<textarea name="locations" rows="3" placeholder="Ex.: Porto Alegre, Canoas, Gravataí"></textarea></label>
-              <div class="span-2 form-actions"><button type="submit" class="primary">Salvar pesquisa</button><button type="button" id="runNow" class="secondary">Salvar e buscar nas integrações</button></div>
+              <div class="span-2 form-actions"><button type="submit" class="primary">Salvar pesquisa</button></div>
             </form>
           </div>
         </details>
@@ -165,8 +163,6 @@
         </div>
       </section>
 
-      <section id="applicationsView" class="view" hidden><div id="applicationsList" class="job-grid"></div></section>
-      <section id="sourcesView" class="view" hidden><div id="sourcesList" class="card-list"></div></section>
       <section id="historyView" class="view" hidden><div id="runsList" class="card-list"></div></section>
     </div>
   </main>
