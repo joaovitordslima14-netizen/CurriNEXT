@@ -10,9 +10,14 @@ test("public portal links are generated from the saved-search terms", () => {
   });
   assert.equal(links.length, 11);
   const linkedin = new URL(links[0].url);
-  assert.equal(linkedin.hostname, "www.google.com");
-  assert.match(linkedin.searchParams.get("q"), /site:linkedin\.com\/jobs/);
-  assert.match(linkedin.searchParams.get("q"), /Porto Alegre/);
+  assert.equal(linkedin.hostname, "www.linkedin.com");
+  assert.equal(linkedin.pathname, "/jobs/search/");
+  assert.equal(linkedin.searchParams.get("keywords"), "Analista de Dados SQL Power BI");
+  assert.equal(linkedin.searchParams.get("location"), "Porto Alegre");
+  const gupy = new URL(links[1].url);
+  assert.equal(gupy.hostname, "portal.gupy.io");
+  assert.equal(gupy.pathname, "/job-search/term");
+  assert.match(gupy.searchParams.get("search"), /Porto Alegre/);
   assert.deepEqual(buildPublicJobSearchLinks({}), []);
 });
 

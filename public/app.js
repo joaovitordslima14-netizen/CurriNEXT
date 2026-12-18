@@ -263,7 +263,7 @@ $("#searchPublicWeb").addEventListener("click", async () => {
     const data = await api(`/api/search/web-links?${params}`);
     const container = $("#externalSearchLinks");
     container.innerHTML = data.links.length
-      ? data.links.map((link) => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener">${escapeHtml(link.name)}</a>`).join("")
+      ? data.links.map((link) => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener" title="${escapeHtml(link.kind)}">${escapeHtml(link.name)} · ${escapeHtml(link.kind)}</a>`).join("")
       : "<span>Preencha cargo, palavras-chave ou localização primeiro.</span>";
     container.hidden = false;
   } catch (error) { toast(error.message); }
