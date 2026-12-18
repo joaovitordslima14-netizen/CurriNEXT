@@ -1,5 +1,3 @@
-import { filterJobs } from "./job-filters.js";
-
 const state = { user: null, register: false };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -65,23 +63,21 @@ function showApp(user) {
   $("#appView").hidden = false;
   $(".sidebar").style.display = "";
   $("header").style.display = "";
-  loadView("dashboard");
+  loadView("search");
 }
 
 async function loadView(view) {
   $$(".nav-item").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
   $$(".view").forEach((section) => { section.hidden = true; });
-  const titles = { dashboard:"Dashboard", jobs:"Vagas encontradas", search:"Buscar vagas", searches:"Pesquisas salvas", resumes:"Meus currículos", profile:"Meu perfil profissional", applications:"Minhas candidaturas", platforms:"Acesso às plataformas", sources:"Integrações", history:"Histórico de pesquisas" };
+  const titles = { dashboard:"Dashboard", search:"Buscar vagas", searches:"Pesquisas salvas", resumes:"Meus currículos", profile:"Meu perfil profissional", applications:"Candidaturas", sources:"Integrações", history:"Histórico de pesquisas" };
   $("#pageTitle").textContent = titles[view];
   const section = $(`#${view}View`);
   if (section) section.hidden = false;
   if (view === "dashboard") await loadDashboard();
-  if (view === "jobs") await loadJobs();
   if (view === "searches") await loadSearches();
   if (view === "resumes") await loadResumes();
   if (view === "profile") await loadProfile();
   if (view === "applications") await loadApplications();
-  if (view === "platforms") await loadPlatforms();
   if (view === "sources") await loadSources();
   if (view === "history") await loadHistory();
 }
@@ -94,21 +90,10 @@ async function loadDashboard() {
     ["Candidaturas", data.applied],
     ["Ignoradas", data.ignored],
   ].map(([label, value]) => `<div class="stat"><span>${label}</span><strong>${value}</strong></div>`).join("");
-  await loadJobs("#dashboardJobs", 6);
-}
-
-async function loadJobs(targetSelector = "#jobsList", limit) {
-  const status = targetSelector === "#jobsList" ? $("#jobStatus").value : "";
-  const data = await api(`/api/jobs?${new URLSearchParams({ ...(status ? {status}:{}), ...(limit ? {limit}:{}) })}`);
-  const target = $(targetSelector);
-  let jobs = data.jobs;
-  if (targetSelector === "#jobsList") {
-    jobs = filterJobs(jobs, {
-      term: $("#jobSearch").value,
-      location: $("#jobLocationFilter").value,
-    });
-  }
-  target.innerHTML = jobs.length ? jobs.map(jobCard).join("") : `<div class="empty">Nenhuma vaga encontrada ainda. Configure uma pesquisa e atualize os resultados.</div>`;
+  const jobs = await api("/api/jobs?limit=6");
+  $("#dashboardJobs").innerHTML = jobs.jobs.length
+    ? jobs.jobs.map(jobCard).join("")
+    : `<div class="empty">Nenhuma oportunidade importada pelas integrações. Use Buscar vagas para pesquisar em vários portais.</div>`;
 }
 
 function jobCard(job) {
@@ -197,14 +182,6 @@ async function loadSources() {
   </article>`).join("");
 }
 
-async function loadPlatforms() {
-  const data = await api("/api/platforms");
-  $("#platformsList").innerHTML = data.platforms.map((platform) => `<article class="card">
-    <div><h3>${escapeHtml(platform.name)}</h3><p>${escapeHtml(platform.access)} ${escapeHtml(platform.oauthNote)}</p></div>
-    <a class="primary portal-link" href="${escapeHtml(platform.portalUrl)}" target="_blank" rel="noopener">Abrir portal</a>
-  </article>`).join("");
-}
-
 async function loadHistory() {
   const data = await api("/api/runs");
   $("#runsList").innerHTML = data.runs.length ? data.runs.map((run) => `<article class="card">
@@ -238,10 +215,56 @@ $("#authForm").addEventListener("submit", async (event) => {
 
 $("#logoutBtn").addEventListener("click", async () => { await api("/api/auth/logout", { method:"POST", body:"{}" }); showAuth(); });
 $$(".nav-item").forEach((button) => button.addEventListener("click", () => loadView(button.dataset.view)));
-$("#viewAllJobs").addEventListener("click", () => loadView("jobs"));
-$("#jobSearch").addEventListener("input", () => loadJobs());
-$("#jobLocationFilter").addEventListener("input", () => loadJobs());
-$("#jobStatus").addEventListener("change", () => loadJobs());
+
+function syncPublicSearchCriteria() {
+  const publicForm = $("#publicSearchForm");
+  const savedForm = $("#searchForm");
+  savedForm.elements.role.value = publicForm.elements.role.value;
+  savedForm.elements.keywords.value = publicForm.elements.keywords.value;
+  savedForm.elements.locations.value = publicForm.elements.location.value;
+}
+
+$("#publicSearchForm").addEventListener("input", () => {
+  syncPublicSearchCriteria();
+  $("#searchResults").hidden = true;
+  $("#searchPublicError").hidden = true;
+});
+
+$("#publicSearchForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const role = String(form.get("role") || "").trim();
+  const keywords = String(form.get("keywords") || "").trim();
+  const location = String(form.get("location") || "").trim();
+  const error = $("#searchPublicError");
+  error.hidden = true;
+
+  if (!role && !keywords) {
+    error.textContent = "Informe um cargo ou pelo menos uma palavra-chave para gerar os links.";
+    error.hidden = false;
+    return;
+  }
+
+  const params = new URLSearchParams({ role, keywords, location });
+  try {
+    const data = await api(`/api/search/web-links?${params}`);
+    $("#externalSearchDescription").textContent = [role, keywords, location].filter(Boolean).join(" · ");
+    $("#externalSearchCount").textContent = `${data.links.length} portais`;
+    $("#externalSearchLinks").innerHTML = data.links.map((link) => `<a class="portal-card" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">
+      <span class="portal-card-kind">${escapeHtml(link.kind)}</span>
+      <strong>${escapeHtml(link.name)}</strong>
+      <span class="portal-card-action">Abrir pesquisa <span aria-hidden="true">↗</span></span>
+    </a>`).join("");
+    $("#searchResults").hidden = data.links.length === 0;
+    if (!data.links.length) {
+      error.textContent = "Não foi possível gerar links para esses critérios. Tente alterar o cargo ou as palavras-chave.";
+      error.hidden = false;
+    }
+  } catch (requestError) {
+    error.textContent = requestError.message;
+    error.hidden = false;
+  }
+});
 
 $("#searchForm").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -258,23 +281,6 @@ $("#searchForm").addEventListener("submit", async (event) => {
       const run = await api("/api/search/run", { method:"POST", body:JSON.stringify({searchId:data.id, search:payload}) });
       toast(`${run.added} vaga(s) nova(s)`);
     }
-  } catch (error) { toast(error.message); }
-});
-
-$("#searchPublicWeb").addEventListener("click", async () => {
-  const form = new FormData($("#searchForm"));
-  const params = new URLSearchParams({
-    role: form.get("role") || "",
-    keywords: form.get("keywords") || "",
-    location: form.get("locations") || "",
-  });
-  try {
-    const data = await api(`/api/search/web-links?${params}`);
-    const container = $("#externalSearchLinks");
-    container.innerHTML = data.links.length
-      ? data.links.map((link) => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener" title="${escapeHtml(link.kind)}">${escapeHtml(link.name)} · ${escapeHtml(link.kind)}</a>`).join("")
-      : "<span>Preencha cargo, palavras-chave ou localização primeiro.</span>";
-    container.hidden = false;
   } catch (error) { toast(error.message); }
 });
 
@@ -299,14 +305,6 @@ $("#profileForm").addEventListener("submit", async (event) => {
   } catch (error) { toast(error.message); }
 });
 
-async function runManualSearch() {
-  try {
-    const run = await api("/api/search/run", { method:"POST", body:"{}" });
-    toast(`${run.added} vaga(s) nova(s), ${run.found} encontrada(s)`);
-    await loadDashboard();
-  } catch (error) { toast(error.message); }
-}
-$("#runSearchHeader").addEventListener("click", runManualSearch);
 $("#runNow").addEventListener("click", () => {
   const submit = new Event("submit", { bubbles:true, cancelable:true });
   Object.defineProperty(submit, "submitter", { value: $("#runNow") });

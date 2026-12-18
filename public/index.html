@@ -10,14 +10,12 @@
   <aside class="sidebar">
     <div class="brand"><span class="brand-mark">CN</span><span>CurriNEXT</span></div>
     <nav id="mainNav">
-      <button class="nav-item active" data-view="dashboard">Dashboard</button>
-      <button class="nav-item" data-view="jobs">Vagas encontradas</button>
-      <button class="nav-item" data-view="search">Buscar vagas</button>
+      <button class="nav-item active" data-view="search">Buscar vagas</button>
+      <button class="nav-item" data-view="dashboard">Dashboard</button>
       <button class="nav-item" data-view="searches">Pesquisas salvas</button>
       <button class="nav-item" data-view="resumes">Meus currículos</button>
       <button class="nav-item" data-view="profile">Meu perfil</button>
       <button class="nav-item" data-view="applications">Candidaturas</button>
-      <button class="nav-item" data-view="platforms">Acesso às plataformas</button>
       <button class="nav-item" data-view="sources">Integrações</button>
       <button class="nav-item" data-view="history">Histórico</button>
     </nav>
@@ -27,10 +25,9 @@
   <main>
     <header>
       <div>
-        <p class="eyebrow">Central de oportunidades</p>
-        <h1 id="pageTitle">Dashboard</h1>
+        <p class="eyebrow">Sua próxima oportunidade começa aqui</p>
+        <h1 id="pageTitle">Buscar vagas</h1>
       </div>
-      <button id="runSearchHeader" class="primary">Atualizar vagas</button>
     </header>
 
     <section id="authView" class="auth-shell">
@@ -61,47 +58,73 @@
       <section id="dashboardView" class="view">
         <div class="stats" id="stats"></div>
         <div class="panel">
-          <div class="panel-title"><h2>Oportunidades recentes</h2><button id="viewAllJobs" class="link">Ver todas</button></div>
+          <div class="panel-title"><h2>Oportunidades recentes</h2></div>
           <div id="dashboardJobs" class="job-grid"></div>
         </div>
       </section>
 
-      <section id="jobsView" class="view" hidden>
-        <div class="toolbar">
-          <input id="jobSearch" type="search" placeholder="Filtrar por cargo, empresa ou localização">
-          <input id="jobLocationFilter" type="search" placeholder="Filtrar por localidade">
-          <select id="jobStatus"><option value="">Todas</option><option value="saved">Favoritas</option><option value="applications">Candidaturas</option><option value="ignored">Ignoradas</option></select>
-        </div>
-        <div id="jobsList" class="job-grid"></div>
-      </section>
-
       <section id="searchView" class="view" hidden>
-        <div class="panel external-panel">
-          <h2>Pesquisar vagas na web pública</h2>
-          <p>Gere links de busca por cargo e localidade para LinkedIn Jobs, Gupy e outros portais. Eles abrem páginas de resultados, não um anúncio individual; para anúncios individuais, use “Abrir anúncio” nos cards de vagas encontradas. Alguns portais podem exigir login para ver detalhes ou se candidatar.</p>
-          <button type="button" class="secondary" id="searchPublicWeb">Gerar links de pesquisa</button>
-          <div id="externalSearchLinks" class="external-links" hidden></div>
-        </div>
-        <div class="panel form-panel">
-          <h2>Nova pesquisa</h2>
-          <form id="searchForm" class="form-grid">
-            <label>Nome da pesquisa<input name="name" required placeholder="Ex.: Desenvolvedor Júnior"></label>
-            <label>Cargo<input name="role" placeholder="Ex.: Desenvolvedor Júnior"></label>
-            <label>Área<input name="area" placeholder="Ex.: Tecnologia"></label>
-            <label>Palavras-chave<input name="keywords" placeholder="SQL, Power BI, JavaScript"></label>
-            <label>Tecnologias<input name="technologies" placeholder="React, Node.js, Python"></label>
-            <label>Nível<select name="level"><option value="">Qualquer</option><option>Estágio</option><option>Júnior</option><option>Pleno</option><option>Sênior</option></select></label>
-            <label>Período<select name="period_days"><option value="1">Últimas 24 horas</option><option value="7">Últimos 7 dias</option><option value="15">Últimos 15 dias</option><option value="30" selected>Últimos 30 dias</option></select></label>
-            <fieldset><legend>Modalidades</legend>
-              <label class="check"><input type="checkbox" name="modalities" value="presencial">Presencial</label>
-              <label class="check"><input type="checkbox" name="modalities" value="hibrido">Híbrido</label>
-              <label class="check"><input type="checkbox" name="modalities" value="remoto-brasil">Remoto — Brasil</label>
-              <label class="check"><input type="checkbox" name="modalities" value="remoto-mundo">Remoto — Mundo</label>
-            </fieldset>
-            <label class="span-2">Localidades<textarea name="locations" rows="3" placeholder="Ex.: Porto Alegre, Canoas, Gravataí"></textarea></label>
-            <div class="span-2 form-actions"><button type="submit" class="primary">Salvar pesquisa</button><button type="button" id="runNow" class="secondary">Salvar e pesquisar agora</button></div>
+        <section class="search-hero">
+          <div class="search-hero-copy">
+            <p class="eyebrow">Busca multiportal · CurriNEXT</p>
+            <h2>Uma pesquisa. Vários caminhos para sua próxima vaga.</h2>
+            <p>Informe o que procura e gere, em segundos, links prontos para pesquisar nos principais portais de emprego.</p>
+            <p class="search-roadmap"><strong>Hoje:</strong> links para resultados de busca. <strong>Próxima evolução:</strong> abrir diretamente cada anúncio individual quando a fonte permitir.</p>
+          </div>
+          <form id="publicSearchForm" class="public-search-form">
+            <label>Cargo ou função
+              <input name="role" placeholder="Ex.: Analista de dados">
+            </label>
+            <label>Palavras-chave
+              <input name="keywords" placeholder="Ex.: SQL, Power BI, Excel">
+            </label>
+            <label>Localidade
+              <input name="location" placeholder="Ex.: Porto Alegre, RS ou Remoto">
+            </label>
+            <button type="submit" class="primary full search-submit">Gerar links de pesquisa</button>
+            <p class="search-form-note">Informe um cargo ou pelo menos uma palavra-chave. A localidade é opcional.</p>
           </form>
         </div>
+
+        <section id="searchResults" class="search-results" hidden>
+          <div class="search-results-heading">
+            <div>
+              <h2>Portais para sua busca</h2>
+              <p id="externalSearchDescription"></p>
+            </div>
+            <span id="externalSearchCount" class="results-count"></span>
+          </div>
+          <div id="externalSearchLinks" class="portal-grid"></div>
+        </section>
+        <p id="searchPublicError" class="error search-error" role="alert" hidden></p>
+
+        <details class="saved-search-disclosure">
+          <summary>
+            <span><strong>Salvar e refinar pesquisa</strong><small>Guarde critérios e use as integrações disponíveis no CurriNEXT</small></span>
+            <span class="optional-label">Opcional</span>
+          </summary>
+          <div class="panel form-panel">
+            <h2>Critérios adicionais</h2>
+            <p class="saved-search-help">Salve esta configuração para reutilizá-la. As integrações internas disponíveis são Remotive e Arbeitnow.</p>
+            <form id="searchForm" class="form-grid">
+              <label>Nome da pesquisa<input name="name" required placeholder="Ex.: Desenvolvedor Júnior"></label>
+              <label>Cargo<input name="role" placeholder="Ex.: Desenvolvedor Júnior"></label>
+              <label>Área<input name="area" placeholder="Ex.: Tecnologia"></label>
+              <label>Palavras-chave<input name="keywords" placeholder="SQL, Power BI, JavaScript"></label>
+              <label>Tecnologias<input name="technologies" placeholder="React, Node.js, Python"></label>
+              <label>Nível<select name="level"><option value="">Qualquer</option><option>Estágio</option><option>Júnior</option><option>Pleno</option><option>Sênior</option></select></label>
+              <label>Período<select name="period_days"><option value="1">Últimas 24 horas</option><option value="7">Últimos 7 dias</option><option value="15">Últimos 15 dias</option><option value="30" selected>Últimos 30 dias</option></select></label>
+              <fieldset><legend>Modalidades</legend>
+                <label class="check"><input type="checkbox" name="modalities" value="presencial">Presencial</label>
+                <label class="check"><input type="checkbox" name="modalities" value="hibrido">Híbrido</label>
+                <label class="check"><input type="checkbox" name="modalities" value="remoto-brasil">Remoto — Brasil</label>
+                <label class="check"><input type="checkbox" name="modalities" value="remoto-mundo">Remoto — Mundo</label>
+              </fieldset>
+              <label class="span-2">Localidades<textarea name="locations" rows="3" placeholder="Ex.: Porto Alegre, Canoas, Gravataí"></textarea></label>
+              <div class="span-2 form-actions"><button type="submit" class="primary">Salvar pesquisa</button><button type="button" id="runNow" class="secondary">Salvar e buscar nas integrações</button></div>
+            </form>
+          </div>
+        </details>
       </section>
 
       <section id="searchesView" class="view" hidden><div id="searchesList" class="card-list"></div></section>
@@ -143,14 +166,6 @@
       </section>
 
       <section id="applicationsView" class="view" hidden><div id="applicationsList" class="job-grid"></div></section>
-      <section id="platformsView" class="view" hidden>
-        <div class="panel external-panel">
-          <h2>Contas e acesso aos portais</h2>
-          <p>Por segurança, o CurriNEXT não pede nem armazena senhas externas. Abra o portal no mesmo navegador, entre nele diretamente e depois use os links “Abrir anúncio” nas vagas; a sessão do próprio navegador será usada quando o site permitir.</p>
-          <p>O login LinkedIn OIDC do CurriNEXT serve para autenticar sua conta nesta aplicação. Ele não autentica automaticamente no LinkedIn Jobs nem concede acesso à API de vagas.</p>
-        </div>
-        <div id="platformsList" class="card-list"></div>
-      </section>
       <section id="sourcesView" class="view" hidden><div id="sourcesList" class="card-list"></div></section>
       <section id="historyView" class="view" hidden><div id="runsList" class="card-list"></div></section>
     </div>

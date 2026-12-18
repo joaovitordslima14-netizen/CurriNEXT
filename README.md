@@ -9,10 +9,10 @@ Aplicação integrada de busca de vagas, gestão de currículos e acompanhamento
 - Currículo principal e recomendação por aderência explicável.
 - Pesquisas salvas por cargo, palavras-chave, tecnologias, nível, modalidades e localidades.
 - Fontes reais via APIs públicas da Remotive e Arbeitnow.
-- Links para buscas públicas externas por portal, sem scraping ou login nas plataformas.
+- Tela principal para gerar links de pesquisa por cargo, palavras-chave e localidade em vários portais.
+- Links externos abrem resultados de busca; a próxima evolução planejada é direcionar para anúncios individuais quando houver fonte adequada.
 - Deduplicação por empresa, cargo, localização e URL.
-- Filtros de vagas por texto, localidade e status, com busca de localidade sem distinção de acentos.
-- Dashboard, favoritos, status de candidatura, ignorar vagas e histórico de execuções.
+- Dashboard, favoritos, status de candidatura, ignorar vagas e histórico de execuções como recursos complementares.
 - PostgreSQL em produção e SQLite em desenvolvimento.
 - Endpoint de health check e endpoint protegido opcionalmente por segredo para cron.
 - Login com LinkedIn via OpenID Connect (Authorization Code + PKCE), quando configurado.
@@ -26,11 +26,11 @@ Aplicação integrada de busca de vagas, gestão de currículos e acompanhamento
 
 ### Busca de anúncios públicos
 
-Na página **Buscar vagas**, preencha cargo, palavras-chave e localidade para gerar buscas públicas em LinkedIn Jobs, Gupy, Indeed, InfoJobs, Vagas.com, Catho, Trabalha Brasil, Programathor e Glassdoor. Esses atalhos abrem resultados de busca externos; não fazem scraping, não exigem login no CurriNEXT e não garantem que cada anúncio esteja acessível sem login no portal.
+Na página principal **Buscar vagas**, preencha cargo ou palavras-chave e, opcionalmente, a localidade. O CurriNEXT gera links de busca para LinkedIn Jobs, Gupy, Indeed, InfoJobs, Vagas.com, Catho, Trabalha Brasil, Programathor e Glassdoor. Esses atalhos abrem páginas de resultados, não anúncios individuais; não fazem scraping e não exigem login no CurriNEXT.
 
 Os atalhos não copiam os anúncios para o banco nem fazem scraping: abrem os resultados no mecanismo de busca para que você confira a vaga original. A lista interna do CurriNEXT permanece limitada a fontes com integrações autorizadas. Não é possível garantir cobertura de toda a internet; anúncios podem estar desatualizados, exigir login ou não divulgar contato. Contatos só aparecem se uma fonte integrada os fornecer explicitamente.
 
-A página **Acesso às plataformas** oferece atalhos para abrir os portais no navegador. Entre no portal diretamente; depois, os links de anúncio abrem no mesmo navegador e podem aproveitar a sessão criada pelo próprio site. Senhas externas nunca são solicitadas ou guardadas pelo CurriNEXT. O LinkedIn OIDC configurado no aplicativo é apenas para autenticar a conta CurriNEXT, não para estabelecer uma sessão LinkedIn Jobs.
+O CurriNEXT não armazena credenciais de portais externos. O LinkedIn OIDC autentica a conta CurriNEXT, mas não estabelece uma sessão LinkedIn Jobs nem dá acesso à API de vagas.
 
 Nota: a documentação atual do Google informa que a Custom Search JSON API não está mais disponível para novos clientes; por isso, o CurriNEXT não depende dela.
 

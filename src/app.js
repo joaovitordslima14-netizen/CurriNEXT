@@ -10,7 +10,7 @@ import path from "node:path";
 import { initDb, query, closeDb } from "./db/index.js";
 import { extractResumeText } from "./services/text-extractor.js";
 import { runSearch } from "./services/search.js";
-import { buildPublicJobSearchLinks, jobPlatforms } from "./services/web-search-links.js";
+import { buildPublicJobSearchLinks } from "./services/web-search-links.js";
 import {
   completeLinkedInAuthorization,
   createLinkedInAuthorizationRequest,
@@ -61,19 +61,6 @@ app.get("/api/search/web-links", requireAuth, (req, res) => {
       keywords: String(req.query.keywords || ""),
       location: String(req.query.location || ""),
     }),
-  });
-});
-
-app.get("/api/platforms", requireAuth, (_req, res) => {
-  res.json({
-    platforms: jobPlatforms.map(({ name, portalUrl }) => ({
-      name,
-      portalUrl,
-      access: "Entre diretamente no portal pelo navegador; o CurriNEXT não armazena a senha.",
-      oauthNote: name === "LinkedIn Jobs"
-        ? "O OIDC disponível no CurriNEXT autentica sua conta do CurriNEXT; não cria uma sessão no LinkedIn Jobs."
-        : "Não há conexão OAuth de conta do portal configurada no CurriNEXT.",
-    })),
   });
 });
 

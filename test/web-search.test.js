@@ -22,7 +22,7 @@ test("public portal links are generated from the saved-search terms", () => {
   assert.deepEqual(buildPublicJobSearchLinks({}), []);
 });
 
-test("platform access shortcuts use HTTPS and never include account credentials", () => {
+test("search portal links use HTTPS and never contain account credentials", () => {
   assert.equal(jobPlatforms.some(({ name }) => ["Greenhouse", "Lever"].includes(name)), false);
   for (const platform of jobPlatforms) {
     assert.equal(new URL(platform.portalUrl).protocol, "https:");
