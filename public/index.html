@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JobFinder Inteligente</title>
+  <title>CurriNEXT</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand"><span class="brand-mark">JF</span><span>JobFinder</span></div>
+    <div class="brand"><span class="brand-mark">CN</span><span>CurriNEXT</span></div>
     <nav id="mainNav">
       <button class="nav-item active" data-view="dashboard">Dashboard</button>
       <button class="nav-item" data-view="jobs">Vagas encontradas</button>
@@ -34,7 +34,7 @@
 
     <section id="authView" class="auth-shell">
       <div class="auth-card">
-        <div class="brand auth-brand"><span class="brand-mark">JF</span><span>JobFinder Inteligente</span></div>
+        <div class="brand auth-brand"><span class="brand-mark">CN</span><span>CurriNEXT</span></div>
         <h2 id="authTitle">Entrar</h2>
         <form id="authForm">
           <label id="nameField" hidden>Nome
@@ -49,6 +49,9 @@
           <p id="authError" class="error" hidden></p>
           <button class="primary full" type="submit">Continuar</button>
         </form>
+        <a id="linkedinLogin" class="linkedin-login" href="/api/auth/linkedin" hidden>
+          <span aria-hidden="true">in</span> Continuar com LinkedIn
+        </a>
         <button id="authSwitch" class="link">Criar conta</button>
       </div>
     </section>
@@ -71,6 +74,12 @@
       </section>
 
       <section id="searchView" class="view" hidden>
+        <div class="panel external-panel">
+          <h2>Pesquisar vagas na web pública</h2>
+          <p>Gere links para resultados públicos de LinkedIn Jobs, Gupy e outros portais sem entrar nas plataformas. Os resultados abrem fora do CurriNEXT; anúncios podem exigir login no próprio site.</p>
+          <button type="button" class="secondary" id="searchPublicWeb">Gerar links de pesquisa</button>
+          <div id="externalSearchLinks" class="external-links" hidden></div>
+        </div>
         <div class="panel form-panel">
           <h2>Nova pesquisa</h2>
           <form id="searchForm" class="form-grid">

@@ -4,7 +4,7 @@ import { initDb, query, dbKind, closeDb } from "./index.js";
 const sqliteSchema = `
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL, created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  password_hash TEXT NOT NULL, linkedin_sub TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS resumes (
   id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT NOT NULL,
@@ -64,6 +64,10 @@ CREATE TABLE IF NOT EXISTS search_runs (
   FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY(search_id) REFERENCES saved_searches(id) ON DELETE CASCADE
 );
+CREATE TABLE IF NOT EXISTS oauth_transactions (
+  state_hash TEXT PRIMARY KEY, nonce TEXT NOT NULL, verifier TEXT NOT NULL,
+  redirect_uri TEXT NOT NULL, expires_at DATETIME NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_jobs_user_status ON jobs(user_id, status);
 CREATE INDEX IF NOT EXISTS idx_jobs_raw_hash ON jobs(raw_hash);
 CREATE INDEX IF NOT EXISTS idx_applications_user_status ON applications(user_id, status);
@@ -84,6 +88,24 @@ const statements = (dbKind === "postgres" ? postgresSchema : sqliteSchema)
   .map((statement) => statement.trim())
   .filter(Boolean);
 for (const statement of statements) await query(statement);
+const userColumns = dbKind === "postgres"
+  ? await query("SELECT column_name FROM information_schema.columns WHERE table_name = 'users'")
+  : await query("PRAGMA table_info(users)");
+const hasLinkedInSubject = userColumns.rows.some((column) =>
+  (dbKind === "postgres" ? column.column_name : column.name) === "linkedin_sub");
+if (!hasLinkedInSubject) {
+  await query("ALTER TABLE users ADD COLUMN linkedin_sub TEXT");
+}
+await query("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_linkedin_sub ON users(linkedin_sub)");
+const legacyWebSearch = await query("SELECT id FROM sources WHERE key = ?", ["brave-search"]);
+if (legacyWebSearch.rows[0]) {
+  const legacyJobs = await query("SELECT COUNT(*) AS count FROM jobs WHERE source_id = ?", [legacyWebSearch.rows[0].id]);
+  if (Number(legacyJobs.rows[0].count) > 0) {
+    await query("UPDATE sources SET status = ? WHERE id = ?", ["inactive", legacyWebSearch.rows[0].id]);
+  } else {
+    await query("DELETE FROM sources WHERE id = ?", [legacyWebSearch.rows[0].id]);
+  }
+}
 if (dbKind === "sqlite") {
   await query("INSERT OR IGNORE INTO sources (key, name, method, status) VALUES (?, ?, ?, ?)",
     ["remotive", "Remotive", "Public API", "active"]);

@@ -4,7 +4,7 @@ import { closeDb } from "./db/index.js";
 
 const port = Number(process.env.PORT || 3000);
 const server = app.listen(port, "0.0.0.0", () => {
-  console.log(`JobFinder Inteligente listening on port ${port}`);
+  console.log(`CurriNEXT listening on port ${port}`);
 });
 
 for (const signal of ["SIGTERM", "SIGINT"]) {

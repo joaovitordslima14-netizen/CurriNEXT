@@ -1,5 +1,5 @@
 {
-  "name": "jobfinder-inteligente",
+  "name": "currinext",
   "version": "0.1.0",
   "description": "Centralized job search and application management",
   "main": "src/server.js",
@@ -9,7 +9,11 @@
     "test": "node --test",
     "migrate": "node src/db/migrate.js"
   },
-  "keywords": ["jobs", "resumes", "career"],
+  "keywords": [
+    "jobs",
+    "resumes",
+    "career"
+  ],
   "author": "",
   "license": "ISC",
   "type": "module",
@@ -26,6 +30,7 @@
     "mammoth": "^1.13.1",
     "multer": "^2.5.0",
     "node-fetch": "^3.3.2",
+    "openid-client": "^6.9.1",
     "pdf-parse": "^2.4.5",
     "pg": "^8.23.1",
     "sqlite3": "^6.0.1",

@@ -4,17 +4,31 @@ import helmet from "helmet";
 import compression from "compression";
 import cookieSession from "cookie-session";
 import bcrypt from "bcryptjs";
+import { createHash, randomBytes } from "node:crypto";
 import multer from "multer";
 import path from "node:path";
-import fs from "node:fs";
 import { initDb, query, closeDb } from "./db/index.js";
 import { extractResumeText } from "./services/text-extractor.js";
 import { runSearch } from "./services/search.js";
+import { buildPublicJobSearchLinks } from "./services/web-search-links.js";
+import {
+  completeLinkedInAuthorization,
+  createLinkedInAuthorizationRequest,
+  getLinkedInRedirectUri,
+  isLinkedInConfigured,
+} from "./services/linkedin-oidc.js";
 
 await initDb();
+if (!process.env.SESSION_SECRET) {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET deve ser definido em produção");
+  }
+  process.env.SESSION_SECRET = randomBytes(32).toString("hex");
+}
 
 export const app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(compression());
 app.use(express.json({ limit: "2mb" }));
@@ -40,12 +54,118 @@ const upload = multer({
   },
 });
 
+app.get("/api/search/web-links", requireAuth, (req, res) => {
+  res.json({
+    links: buildPublicJobSearchLinks({
+      role: String(req.query.role || ""),
+      keywords: String(req.query.keywords || ""),
+      location: String(req.query.location || ""),
+    }),
+  });
+});
+
 function requireAuth(req, res, next) {
   if (!req.session?.userId) return res.status(401).json({ error: "Autenticação necessária" });
   next();
 }
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, service: "JobFinder Inteligente" }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, service: "CurriNEXT" }));
+app.get("/api/auth/linkedin/status", (_req, res) => {
+  res.json({
+    configured: isLinkedInConfigured(),
+    redirectUri: isLinkedInConfigured() ? getLinkedInRedirectUri() : null,
+  });
+});
+
+app.get("/api/auth/linkedin", async (req, res, next) => {
+  try {
+    const redirectUri = getLinkedInRedirectUri();
+    if (!isLinkedInConfigured()) {
+      return res.status(503).json({ error: "Login LinkedIn ainda não foi configurado" });
+    }
+    const authorization = await createLinkedInAuthorizationRequest(redirectUri);
+    const stateHash = createHash("sha256").update(authorization.state).digest("hex");
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    await query("DELETE FROM oauth_transactions WHERE expires_at < ?", [new Date().toISOString()]);
+    await query(
+      "INSERT INTO oauth_transactions (state_hash, nonce, verifier, redirect_uri, expires_at) VALUES (?, ?, ?, ?, ?)",
+      [stateHash, authorization.nonce, authorization.verifier, redirectUri, expiresAt],
+    );
+    req.session.linkedinOidcState = authorization.state;
+    res.redirect(authorization.url.href);
+  } catch (error) { next(error); }
+});
+
+app.get("/api/auth/linkedin/callback", async (req, res) => {
+  const expectedState = req.session?.linkedinOidcState;
+  req.session.linkedinOidcState = null;
+  if (!expectedState || typeof req.query.state !== "string" ||
+      req.query.state !== expectedState) {
+    return res.redirect("/?auth=linkedin_failed");
+  }
+  try {
+    const stateHash = createHash("sha256").update(expectedState).digest("hex");
+    const transactionResult = await query(
+      "SELECT nonce, verifier, redirect_uri, expires_at FROM oauth_transactions WHERE state_hash = ?",
+      [stateHash],
+    );
+    await query("DELETE FROM oauth_transactions WHERE state_hash = ?", [stateHash]);
+    const transaction = transactionResult.rows[0];
+    if (!transaction || Date.parse(transaction.expires_at) <= Date.now()) {
+      return res.redirect("/?auth=linkedin_failed");
+    }
+    if (req.query.error) return res.redirect("/?auth=linkedin_cancelled");
+    if (typeof req.query.code !== "string") return res.redirect("/?auth=linkedin_failed");
+
+    const callbackUrl = new URL(req.originalUrl, new URL(transaction.redirect_uri).origin);
+    const identity = await completeLinkedInAuthorization({
+      callbackUrl,
+      verifier: transaction.verifier,
+      state: expectedState,
+      nonce: transaction.nonce,
+    });
+    const linked = await query(
+      "SELECT id, name, email FROM users WHERE linkedin_sub = ?",
+      [identity.subject],
+    );
+    let user = linked.rows[0];
+
+    if (!user && identity.email && identity.emailVerified) {
+      const emailMatch = await query(
+        "SELECT id, name, email, linkedin_sub FROM users WHERE LOWER(email) = LOWER(?)",
+        [identity.email],
+      );
+      if (emailMatch.rows[0]) {
+        if (emailMatch.rows[0].linkedin_sub && emailMatch.rows[0].linkedin_sub !== identity.subject) {
+          return res.redirect("/?auth=linkedin_account_conflict");
+        }
+        await query("UPDATE users SET linkedin_sub = ? WHERE id = ?", [identity.subject, emailMatch.rows[0].id]);
+        user = emailMatch.rows[0];
+      }
+    }
+
+    if (!user) {
+      const email = identity.email && identity.emailVerified
+        ? identity.email.toLowerCase()
+        : `linkedin-${Buffer.from(identity.subject).toString("base64url")}@users.linkedin.invalid`;
+      const passwordHash = await bcrypt.hash(randomBytes(48).toString("hex"), 12);
+      const created = await query(
+        "INSERT INTO users (name, email, password_hash, linkedin_sub) VALUES (?, ?, ?, ?) RETURNING id, name, email",
+        [identity.name || "LinkedIn user", email, passwordHash, identity.subject],
+      );
+      user = created.rows?.[0] || (await query(
+        "SELECT id, name, email FROM users WHERE linkedin_sub = ?",
+        [identity.subject],
+      )).rows[0];
+    }
+
+    req.session.userId = user.id;
+    return res.redirect("/");
+  } catch (error) {
+    console.error("LinkedIn OIDC callback failed:", error.name || "Error");
+    return res.redirect("/?auth=linkedin_failed");
+  }
+});
 
 app.post("/api/auth/register", async (req, res, next) => {
   try {
@@ -209,14 +329,14 @@ app.delete("/api/searches/:id", requireAuth, async (req, res, next) => {
 
 app.get("/api/jobs", requireAuth, async (req, res, next) => {
   try {
-    let sql = "SELECT * FROM jobs WHERE user_id = ?";
+    let sql = "SELECT jobs.*, sources.name AS source_name, sources.status AS source_status FROM jobs LEFT JOIN sources ON sources.id = jobs.source_id WHERE jobs.user_id = ?";
     const params = [req.session.userId];
     const status = req.query.status;
-    if (status === "saved") sql += " AND is_saved = 1";
-    else if (status === "ignored") sql += " AND is_ignored = 1";
-    else if (status === "applications") sql += " AND status != 'ignored'";
-    else sql += " AND is_ignored = 0";
-    sql += " ORDER BY created_at DESC";
+    if (status === "saved") sql += " AND jobs.is_saved = 1";
+    else if (status === "ignored") sql += " AND jobs.is_ignored = 1";
+    else if (status === "applications") sql += " AND jobs.status != 'ignored'";
+    else sql += " AND jobs.is_ignored = 0";
+    sql += " ORDER BY jobs.created_at DESC";
     if (req.query.limit) sql += " LIMIT " + Math.min(Number(req.query.limit) || 100, 100);
     const result = await query(sql, params);
     res.json({ jobs: result.rows });

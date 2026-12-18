@@ -22,6 +22,12 @@ function toast(message) {
 
 async function init() {
   try {
+    const status = await api("/api/auth/linkedin/status");
+    $("#linkedinLogin").hidden = !status.configured;
+  } catch {
+    $("#linkedinLogin").hidden = true;
+  }
+  try {
     const { user } = await api("/api/auth/me");
     if (user) showApp(user);
   } catch {
@@ -35,6 +41,17 @@ function showAuth() {
   $(".sidebar").style.display = "none";
   $("header").style.display = "none";
   state.user = null;
+  const reason = new URLSearchParams(location.search).get("auth");
+  const messages = {
+    linkedin_failed: "Não foi possível concluir o login com LinkedIn. Tente novamente.",
+    linkedin_cancelled: "O login com LinkedIn foi cancelado.",
+    linkedin_account_conflict: "A conta LinkedIn já está associada a outra conta CurriNEXT.",
+  };
+  if (messages[reason]) {
+    $("#authError").textContent = messages[reason];
+    $("#authError").hidden = false;
+    history.replaceState({}, "", location.pathname);
+  }
 }
 
 function showApp(user) {
@@ -94,7 +111,8 @@ function jobCard(job) {
     <div class="compat">${job.compatibility || 0}%</div>
     <span class="company">${escapeHtml(job.company)}</span>
     <h3>${escapeHtml(job.title)}</h3>
-    <div class="meta"><span class="pill">${escapeHtml(job.modality || "Modalidade não informada")}</span><span class="pill">${escapeHtml(job.location || "Local não informado")}</span><span class="pill">${escapeHtml(posted)}</span></div>
+    <div class="meta"><span class="pill">${escapeHtml(job.source_name || "Fonte não identificada")}</span><span class="pill">${escapeHtml(job.modality || "Modalidade não informada")}</span><span class="pill">${escapeHtml(job.location || "Local não informado")}</span><span class="pill">${escapeHtml(posted)}</span></div>
+    ${job.source_status === "inactive" ? `<p><strong>Fonte desativada:</strong> verifique manualmente este anúncio no site original.</p>` : ""}
     ${reasonText ? `<p><strong>Compatibilidade:</strong> ${escapeHtml(reasonText)}</p>` : ""}
     ${job.geographic_restriction ? `<p><strong>Restrição geográfica:</strong> ${escapeHtml(job.geographic_restriction)}</p>` : ""}
     <div class="actions">
@@ -166,8 +184,8 @@ async function loadApplications() {
 async function loadSources() {
   const data = await api("/api/sources");
   $("#sourcesList").innerHTML = data.sources.map((source) => `<article class="card">
-    <div><h3>${escapeHtml(source.name)}</h3><p>${escapeHtml(source.method)} · Status: ${escapeHtml(source.status)} · ${source.jobs_found || 0} vagas na última execução</p></div>
-    <span class="pill">${source.last_error ? "Com erro" : "Disponível"}</span>
+    <div><h3>${escapeHtml(source.name)}</h3><p>${escapeHtml(source.method)} · Status: ${escapeHtml(source.last_error ? "Erro na última execução" : source.status)} · ${source.jobs_found || 0} resultados na última execução</p></div>
+    <span class="pill">${source.status === "active" ? "Ativa" : source.status === "inactive" ? "Inativa" : "Configuração pendente"}</span>
   </article>`).join("");
 }
 
@@ -222,6 +240,23 @@ $("#searchForm").addEventListener("submit", async (event) => {
       const run = await api("/api/search/run", { method:"POST", body:JSON.stringify({searchId:data.id, search:payload}) });
       toast(`${run.added} vaga(s) nova(s)`);
     }
+  } catch (error) { toast(error.message); }
+});
+
+$("#searchPublicWeb").addEventListener("click", async () => {
+  const form = new FormData($("#searchForm"));
+  const params = new URLSearchParams({
+    role: form.get("role") || "",
+    keywords: form.get("keywords") || "",
+    location: form.get("locations") || "",
+  });
+  try {
+    const data = await api(`/api/search/web-links?${params}`);
+    const container = $("#externalSearchLinks");
+    container.innerHTML = data.links.length
+      ? data.links.map((link) => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener">${escapeHtml(link.name)}</a>`).join("")
+      : "<span>Preencha cargo, palavras-chave ou localização primeiro.</span>";
+    container.hidden = false;
   } catch (error) { toast(error.message); }
 });
 

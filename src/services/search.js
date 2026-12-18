@@ -30,7 +30,9 @@ export async function runSearch({ userId, searchId = null, search = {} }) {
       const source = sourceResult.rows[0];
       if (!source) continue;
       const jobs = await connector({
+        role: search.role || "",
         keywords: [search.role, search.keywords, search.technologies].filter(Boolean).join(" "),
+        locations: Array.isArray(search.locations) ? search.locations.join(" ") : search.locations || "",
         periodDays: search.periodDays || 30,
       });
       found += jobs.length;
