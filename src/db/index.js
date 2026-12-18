@@ -1,5 +1,4 @@
 import pg from "pg";
-import sqlite3 from "sqlite3";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -16,6 +15,7 @@ export async function initDb() {
       ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
     });
   } else {
+    const sqlite3 = (await import("sqlite3")).default;
     fs.mkdirSync(path.resolve("data"), { recursive: true });
     sqlite = await new Promise((resolve, reject) => {
       const database = new sqlite3.Database(path.resolve("data", "jobfinder.sqlite"), (error) => {
