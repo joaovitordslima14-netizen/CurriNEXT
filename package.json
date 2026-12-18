@@ -1,0 +1,37 @@
+{
+  "name": "jobfinder-inteligente",
+  "version": "0.1.0",
+  "description": "Centralized job search and application management",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/db/migrate.js && node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "migrate": "node src/db/migrate.js"
+  },
+  "keywords": ["jobs", "resumes", "career"],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "cookie-session": "^2.1.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "mammoth": "^1.13.1",
+    "multer": "^2.5.0",
+    "node-fetch": "^3.3.2",
+    "pdf-parse": "^2.4.5",
+    "pg": "^8.23.1",
+    "sqlite3": "^6.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}

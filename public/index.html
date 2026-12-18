@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobFinder Inteligente</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">JF</span><span>JobFinder</span></div>
+    <nav id="mainNav">
+      <button class="nav-item active" data-view="dashboard">Dashboard</button>
+      <button class="nav-item" data-view="jobs">Vagas encontradas</button>
+      <button class="nav-item" data-view="search">Buscar vagas</button>
+      <button class="nav-item" data-view="searches">Pesquisas salvas</button>
+      <button class="nav-item" data-view="resumes">Meus currículos</button>
+      <button class="nav-item" data-view="profile">Meu perfil</button>
+      <button class="nav-item" data-view="applications">Candidaturas</button>
+      <button class="nav-item" data-view="sources">Integrações</button>
+      <button class="nav-item" data-view="history">Histórico</button>
+    </nav>
+    <button id="logoutBtn" class="logout">Sair</button>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">Central de oportunidades</p>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <button id="runSearchHeader" class="primary">Atualizar vagas</button>
+    </header>
+
+    <section id="authView" class="auth-shell">
+      <div class="auth-card">
+        <div class="brand auth-brand"><span class="brand-mark">JF</span><span>JobFinder Inteligente</span></div>
+        <h2 id="authTitle">Entrar</h2>
+        <form id="authForm">
+          <label id="nameField" hidden>Nome
+            <input name="name" autocomplete="name">
+          </label>
+          <label>E-mail
+            <input name="email" type="email" required autocomplete="email">
+          </label>
+          <label>Senha
+            <input name="password" type="password" required minlength="8" autocomplete="current-password">
+          </label>
+          <p id="authError" class="error" hidden></p>
+          <button class="primary full" type="submit">Continuar</button>
+        </form>
+        <button id="authSwitch" class="link">Criar conta</button>
+      </div>
+    </section>
+
+    <div id="appView" hidden>
+      <section id="dashboardView" class="view">
+        <div class="stats" id="stats"></div>
+        <div class="panel">
+          <div class="panel-title"><h2>Oportunidades recentes</h2><button id="viewAllJobs" class="link">Ver todas</button></div>
+          <div id="dashboardJobs" class="job-grid"></div>
+        </div>
+      </section>
+
+      <section id="jobsView" class="view" hidden>
+        <div class="toolbar">
+          <input id="jobSearch" type="search" placeholder="Filtrar por cargo, empresa ou localização">
+          <select id="jobStatus"><option value="">Todas</option><option value="saved">Favoritas</option><option value="applications">Candidaturas</option><option value="ignored">Ignoradas</option></select>
+        </div>
+        <div id="jobsList" class="job-grid"></div>
+      </section>
+
+      <section id="searchView" class="view" hidden>
+        <div class="panel form-panel">
+          <h2>Nova pesquisa</h2>
+          <form id="searchForm" class="form-grid">
+            <label>Nome da pesquisa<input name="name" required placeholder="Ex.: Desenvolvedor Júnior"></label>
+            <label>Cargo<input name="role" placeholder="Ex.: Desenvolvedor Júnior"></label>
+            <label>Área<input name="area" placeholder="Ex.: Tecnologia"></label>
+            <label>Palavras-chave<input name="keywords" placeholder="SQL, Power BI, JavaScript"></label>
+            <label>Tecnologias<input name="technologies" placeholder="React, Node.js, Python"></label>
+            <label>Nível<select name="level"><option value="">Qualquer</option><option>Estágio</option><option>Júnior</option><option>Pleno</option><option>Sênior</option></select></label>
+            <label>Período<select name="period_days"><option value="1">Últimas 24 horas</option><option value="7">Últimos 7 dias</option><option value="15">Últimos 15 dias</option><option value="30" selected>Últimos 30 dias</option></select></label>
+            <fieldset><legend>Modalidades</legend>
+              <label class="check"><input type="checkbox" name="modalities" value="presencial">Presencial</label>
+              <label class="check"><input type="checkbox" name="modalities" value="hibrido">Híbrido</label>
+              <label class="check"><input type="checkbox" name="modalities" value="remoto-brasil">Remoto — Brasil</label>
+              <label class="check"><input type="checkbox" name="modalities" value="remoto-mundo">Remoto — Mundo</label>
+            </fieldset>
+            <label class="span-2">Localidades<textarea name="locations" rows="3" placeholder="Ex.: Porto Alegre, Canoas, Gravataí"></textarea></label>
+            <div class="span-2 form-actions"><button type="submit" class="primary">Salvar pesquisa</button><button type="button" id="runNow" class="secondary">Salvar e pesquisar agora</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="searchesView" class="view" hidden><div id="searchesList" class="card-list"></div></section>
+
+      <section id="resumesView" class="view" hidden>
+        <div class="panel form-panel">
+          <h2>Cadastrar currículo</h2>
+          <form id="resumeForm" class="form-grid">
+            <label>Nome do currículo<input name="name" required></label>
+            <label>Versão<input name="version" value="1"></label>
+            <label>Área profissional<input name="area"></label>
+            <label>Cargo pretendido<input name="target_role"></label>
+            <label class="span-2">Descrição<textarea name="description" rows="2"></textarea></label>
+            <label class="span-2">Arquivo (PDF, DOC ou DOCX)<input name="file" type="file" accept=".pdf,.doc,.docx" required></label>
+            <label class="check span-2"><input name="is_primary" type="checkbox">Definir como currículo principal</label>
+            <button class="primary span-2" type="submit">Enviar currículo</button>
+          </form>
+        </div>
+        <div id="resumesList" class="card-list"></div>
+      </section>
+
+      <section id="profileView" class="view" hidden>
+        <div class="panel form-panel">
+          <h2>Meu perfil profissional</h2>
+          <form id="profileForm" class="form-grid">
+            <label>Áreas de interesse<input name="areas"></label>
+            <label>Cargos desejados<input name="roles"></label>
+            <label>Palavras-chave<textarea name="keywords" rows="2"></textarea></label>
+            <label>Tecnologias<textarea name="technologies" rows="2"></textarea></label>
+            <label>Nível de experiência<input name="experience_level"></label>
+            <label>Formação<input name="education"></label>
+            <label>Modalidades<input name="modalities" placeholder="Presencial, híbrido, remoto"></label>
+            <label>Localidades<input name="locations"></label>
+            <label>Pretensão salarial<input name="salary"></label>
+            <label>Tipo de contratação<input name="contract_types"></label>
+            <button class="primary span-2" type="submit">Salvar perfil</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="applicationsView" class="view" hidden><div id="applicationsList" class="job-grid"></div></section>
+      <section id="sourcesView" class="view" hidden><div id="sourcesList" class="card-list"></div></section>
+      <section id="historyView" class="view" hidden><div id="runsList" class="card-list"></div></section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
