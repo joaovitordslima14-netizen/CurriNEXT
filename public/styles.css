@@ -1,5 +1,6 @@
 :root { --bg:#f4f7fb; --panel:#fff; --ink:#172033; --muted:#68738a; --line:#e5eaf2; --primary:#5b5ce2; --primary-dark:#4748c5; --green:#16866a; --amber:#b76b00; --danger:#bd3d50; }
 * { box-sizing:border-box; }
+[hidden] { display:none!important; }
 body { margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; background:var(--bg); color:var(--ink); }
 body.auth-mode { min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at 50% 0%,#e8ebff 0,transparent 58%),var(--bg); }
 body.auth-mode .sidebar,body.auth-mode main>header { display:none!important; }
