@@ -58,14 +58,15 @@ Para usar PostgreSQL local, defina `DATABASE_URL` no arquivo `.env`.
 
 ## Publicar no Render
 
-1. Crie um repositório no GitHub e envie esta branch `main`.
-2. No Render, selecione **Blueprint** e aponte para o repositório.
+1. Use o repositório GitHub CurriNEXT já conectado à branch `main`.
+2. No Render, selecione **Blueprint** e conecte esse repositório.
 3. Confirme a criação do Web Service e do PostgreSQL.
-4. Defina `SESSION_SECRET` como um valor aleatório longo.
-5. Opcionalmente defina `CRON_SECRET`.
-6. Aguarde o build e acesse a URL gerada.
+4. O Blueprint organiza o serviço e o banco em `CurriNEXT / CurriNEXT`.
+5. Aguarde o build e acesse a URL gerada.
 
-O `npm start` executa a migração e inicia o servidor. Currículos são armazenados no PostgreSQL por `BYTEA`, preservados entre deploys.
+O `npm start` executa a migração e inicia o servidor. Currículos são armazenados no PostgreSQL por `BYTEA`. O Blueprint está no plano gratuito para teste; o PostgreSQL gratuito do Render expira 30 dias após a criação. Faça upgrade para um plano pago antes de armazenar dados importantes ou usar em produção, e configure backups adequados.
+
+Para habilitar LinkedIn OIDC, adicione `APP_URL`, `LINKEDIN_CLIENT_ID` e `LINKEDIN_CLIENT_SECRET` nas variáveis do serviço no Render e registre `APP_URL/api/auth/linkedin/callback` como callback no LinkedIn Developer Portal.
 
 ## Executar pesquisas periodicamente
 

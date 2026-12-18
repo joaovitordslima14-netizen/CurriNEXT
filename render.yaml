@@ -1,27 +1,25 @@
-services:
-  - type: web
-    name: currinext
-    runtime: node
-    plan: free
-    buildCommand: npm install
-    startCommand: npm start
-    healthCheckPath: /api/health
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: SESSION_SECRET
-        generateValue: true
-      - key: APP_URL
-        sync: false
-      - key: LINKEDIN_CLIENT_ID
-        sync: false
-      - key: LINKEDIN_CLIENT_SECRET
-        sync: false
-      - key: DATABASE_URL
-        fromDatabase:
-          name: currinext-postgres
-          property: connectionString
-
-databases:
-  - name: currinext-postgres
-    plan: free
+projects:
+  - name: CurriNEXT
+    environments:
+      - name: CurriNEXT
+        services:
+          - type: web
+            name: currinext
+            runtime: node
+            plan: free
+            buildCommand: npm install
+            startCommand: npm start
+            healthCheckPath: /api/health
+            envVars:
+              - key: NODE_ENV
+                value: production
+              - key: SESSION_SECRET
+                generateValue: true
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: currinext-postgres
+                  property: connectionString
+        databases:
+          - name: currinext-postgres
+            plan: free
+            databaseName: currinext
